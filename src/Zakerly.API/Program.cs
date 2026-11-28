@@ -2,15 +2,19 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using DotNetEnv;
 using Zakerly.Application;
+using Zakerly.Application.Common.Authorization;
 using Zakerly.Infrastructure;
+using Zakerly.Infrastructure.Authorization;
 using Zakerly.Infrastructure.Hubs;
 using Zakerly.Infrastructure.Persistence;
+using Zakerly.API.Extensions;
 using Zakerly.API.Middleware;
 
 // Load .env from project root by traversing up from content root
@@ -52,7 +56,8 @@ builder.Services.AddCors(options =>
 var jwtKey = builder.Configuration["JwtSettings:Key"];
 var jwtIssuer = builder.Configuration["JwtSettings:Issuer"];
 var jwtAudience = builder.Configuration["JwtSettings:Audience"];
-var jwtExpiryString = builder.Configuration["JwtSettings:ExpiryInMinutes"];
+var accessTokenExpiryString = builder.Configuration["JwtSettings:AccessTokenExpiryInMinutes"];
+var refreshTokenExpiryString = builder.Configuration["JwtSettings:RefreshTokenExpiryInDays"];
 
 if (string.IsNullOrEmpty(jwtKey))
 {
@@ -75,9 +80,16 @@ if (string.IsNullOrEmpty(jwtAudience))
     throw new InvalidOperationException("JWT configuration error: 'JwtSettings:Audience' is missing or empty.");
 }
 
-if (!int.TryParse(jwtExpiryString, out var jwtExpiry) || jwtExpiry <= 0)
+if (!string.IsNullOrEmpty(accessTokenExpiryString) &&
+    (!int.TryParse(accessTokenExpiryString, out var accessTokenExpiry) || accessTokenExpiry <= 0))
 {
-    throw new InvalidOperationException("JWT configuration error: 'JwtSettings:ExpiryInMinutes' must be a valid positive integer.");
+    throw new InvalidOperationException("JWT configuration error: 'JwtSettings:AccessTokenExpiryInMinutes' must be a valid positive integer.");
+}
+
+if (!string.IsNullOrEmpty(refreshTokenExpiryString) &&
+    (!int.TryParse(refreshTokenExpiryString, out var refreshTokenExpiry) || refreshTokenExpiry <= 0))
+{
+    throw new InvalidOperationException("JWT configuration error: 'JwtSettings:RefreshTokenExpiryInDays' must be a valid positive integer.");
 }
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -114,6 +126,19 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 
 builder.Services.AddSignalR();
+
+// Register authorization handler
+builder.Services.AddScoped<IAuthorizationHandler, PermissionRequirementHandler>();
+
+// Initialize authorization policies from database
+// We need to build the service provider temporarily to get the DbContext
+var tempProvider = builder.Services.BuildServiceProvider();
+using (var scope = tempProvider.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<ZakerlyDbContext>();
+    await dbContext.Database.MigrateAsync();
+    builder.Services.AddAuthorizationPolicies(dbContext);
+}
 
 builder.Services.AddAuthorization();
 

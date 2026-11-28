@@ -62,4 +62,19 @@ public class UserRepository : IUserRepository
         _context.Users.Update(user);
         await _context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<(List<User> Users, int TotalCount)> GetAllAsync(
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken)
+    {
+        var query = _context.Users.AsNoTracking().OrderByDescending(u => u.CreatedAt);
+        var totalCount = await query.CountAsync(cancellationToken);
+        var users = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return (users, totalCount);
+    }
 }

@@ -29,9 +29,22 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(x => x.Role)
             .IsRequired();
 
+        builder.Property(x => x.IsActive)
+            .IsRequired()
+            .HasDefaultValue(true);
+
+        builder.Property(x => x.PermissionVersion)
+            .IsRequired()
+            .HasDefaultValue(1);
+
+        builder.Property(x => x.DeactivatedAt);
+
         builder.Property(x => x.CreatedAt)
             .IsRequired();
 
         builder.Property(x => x.UpdatedAt);
+
+        builder.HasIndex(x => x.IsActive)
+            .HasFilter("\"IsActive\" = true");
     }
 }

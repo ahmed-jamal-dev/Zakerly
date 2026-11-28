@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using Zakerly.Application.Features.Authentication.Login;
+using Zakerly.Application.Features.Authentication.RefreshToken;
 using Zakerly.Application.Features.Authentication.Register;
+using Zakerly.Application.Features.Authentication.RevokeToken;
 using Zakerly.Application.Features.Users.UpdateProfile;
 
 namespace Zakerly.API.Controllers;
@@ -36,6 +38,33 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> Login(
         [FromBody] LoginCommand command,
+        CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(
+            command,
+            cancellationToken);
+
+        return Ok(result);
+    }
+
+    // POST: api/v1/auth/refresh
+    [HttpPost("refresh")]
+    public async Task<IActionResult> RefreshToken(
+        [FromBody] RefreshTokenCommand command,
+        CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(
+            command,
+            cancellationToken);
+
+        return Ok(result);
+    }
+
+    // POST: api/v1/auth/revoke
+    [Authorize]
+    [HttpPost("revoke")]
+    public async Task<IActionResult> RevokeToken(
+        [FromBody] RevokeTokenCommand command,
         CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(

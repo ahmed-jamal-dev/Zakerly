@@ -13,6 +13,7 @@ namespace Zakerly.Tests.Features.Authentication.Login;
 public class LoginCommandHandlerTests
 {
     private readonly Mock<IUserRepository> _userRepositoryMock;
+    private readonly Mock<IRefreshTokenRepository> _refreshTokenRepositoryMock;
     private readonly Mock<IPasswordHasher> _passwordHasherMock;
     private readonly Mock<IJwtProvider> _jwtProviderMock;
     private readonly LoginCommandHandler _handler;
@@ -20,11 +21,13 @@ public class LoginCommandHandlerTests
     public LoginCommandHandlerTests()
     {
         _userRepositoryMock = new Mock<IUserRepository>();
+        _refreshTokenRepositoryMock = new Mock<IRefreshTokenRepository>();
         _passwordHasherMock = new Mock<IPasswordHasher>();
         _jwtProviderMock = new Mock<IJwtProvider>();
 
         _handler = new LoginCommandHandler(
             _userRepositoryMock.Object,
+            _refreshTokenRepositoryMock.Object,
             _passwordHasherMock.Object,
             _jwtProviderMock.Object);
     }
@@ -48,9 +51,18 @@ public class LoginCommandHandlerTests
         _passwordHasherMock.Setup(x => x.Verify(password, user.PasswordHash))
             .Returns(true);
 
-        var expectedToken = "valid_jwt_token";
-        _jwtProviderMock.Setup(x => x.Generate(user))
-            .Returns(expectedToken);
+        var expectedAccessToken = "valid_access_token";
+        var expectedRefreshToken = "valid_refresh_token";
+
+        _jwtProviderMock.Setup(x => x.GenerateAccessToken(user))
+            .Returns(expectedAccessToken);
+        _jwtProviderMock.Setup(x => x.GenerateRefreshToken())
+            .Returns(expectedRefreshToken);
+        _jwtProviderMock.Setup(x => x.HashRefreshToken(expectedRefreshToken))
+            .Returns("hashed_refresh_token");
+
+        _refreshTokenRepositoryMock.Setup(x => x.AddAsync(It.IsAny<Zakerly.Domain.Entities.Authorization.RefreshToken>(), It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
@@ -60,7 +72,9 @@ public class LoginCommandHandlerTests
         result.UserId.Should().Be(user.Id);
         result.FullName.Should().Be(user.FullName);
         result.Email.Should().Be(user.Email);
-        result.Token.Should().Be(expectedToken);
+        result.AccessToken.Should().Be(expectedAccessToken);
+        result.RefreshToken.Should().Be(expectedRefreshToken);
+        result.ExpiresInSeconds.Should().Be(15 * 60); // 15 minutes
     }
 
     [Fact]

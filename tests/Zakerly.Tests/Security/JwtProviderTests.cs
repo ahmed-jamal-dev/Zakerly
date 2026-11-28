@@ -23,14 +23,16 @@ public class JwtProviderTests
             .Returns("test_issuer");
         _configurationMock.Setup(x => x["JwtSettings:Audience"])
             .Returns("test_audience");
-        _configurationMock.Setup(x => x["JwtSettings:ExpiryInMinutes"])
-            .Returns("60");
+        _configurationMock.Setup(x => x["JwtSettings:AccessTokenExpiryInMinutes"])
+            .Returns("15");
+        _configurationMock.Setup(x => x["JwtSettings:RefreshTokenExpiryInDays"])
+            .Returns("7");
 
         _provider = new JwtProvider(_configurationMock.Object);
     }
 
     [Fact]
-    public void Generate_Should_ReturnValidToken_When_UserIsValid()
+    public void GenerateAccessToken_Should_ReturnValidToken_When_UserIsValid()
     {
         // Arrange
         var user = new User("Test User", "test@example.com", "hashed_password", UserRole.Instructor);
@@ -39,10 +41,67 @@ public class JwtProviderTests
         idField!.SetValue(user, Guid.NewGuid());
 
         // Act
-        var token = _provider.Generate(user);
+        var token = _provider.GenerateAccessToken(user);
 
         // Assert
         token.Should().NotBeNullOrEmpty();
         token.Should().Contain("."); // JWT tokens have dots separating parts
+    }
+
+    [Fact]
+    public void GenerateRefreshToken_Should_ReturnValidBase64String()
+    {
+        // Act
+        var refreshToken = _provider.GenerateRefreshToken();
+
+        // Assert
+        refreshToken.Should().NotBeNullOrEmpty();
+        // Should be valid base64
+        var bytes = Convert.FromBase64String(refreshToken);
+        bytes.Length.Should().Be(64);
+    }
+
+    [Fact]
+    public void HashRefreshToken_Should_ReturnConsistentHash()
+    {
+        // Arrange
+        var refreshToken = _provider.GenerateRefreshToken();
+
+        // Act
+        var hash1 = _provider.HashRefreshToken(refreshToken);
+        var hash2 = _provider.HashRefreshToken(refreshToken);
+
+        // Assert
+        hash1.Should().NotBeNullOrEmpty();
+        hash1.Should().Be(hash2);
+    }
+
+    [Fact]
+    public void ValidateRefreshToken_Should_ReturnTrue_When_TokenMatchesHash()
+    {
+        // Arrange
+        var refreshToken = _provider.GenerateRefreshToken();
+        var hash = _provider.HashRefreshToken(refreshToken);
+
+        // Act
+        var result = _provider.ValidateRefreshToken(refreshToken, hash);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [Fact]
+    public void ValidateRefreshToken_Should_ReturnFalse_When_TokenDoesNotMatchHash()
+    {
+        // Arrange
+        var refreshToken1 = _provider.GenerateRefreshToken();
+        var refreshToken2 = _provider.GenerateRefreshToken();
+        var hash = _provider.HashRefreshToken(refreshToken1);
+
+        // Act
+        var result = _provider.ValidateRefreshToken(refreshToken2, hash);
+
+        // Assert
+        result.Should().BeFalse();
     }
 }

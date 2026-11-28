@@ -9,7 +9,7 @@ tests/
 # ================================
 .idea/
 .vs/
-
+/.vscode
 # ================================
 # User-specific files
 # ================================
@@ -27,7 +27,7 @@ tests/
 *.md
 docs/
 Docs/
-
+.claude
 # ================================
 # AI / Agent Instructions
 # ================================
@@ -40,7 +40,7 @@ CLAUDE.md.new
 # MCP / Local AI Configuration
 # ================================
 .mcp.json
-
+/graphify-out
 # ================================
 # Logs / Temporary Files
 # ================================
@@ -55,3 +55,8 @@ CLAUDE.md.new
 .env.*
 !.env.example
 */tests
+
+Dockerfile
+/.github
+global.json
+.editorconfig

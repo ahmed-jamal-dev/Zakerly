@@ -4,4 +4,6 @@ public record LoginResponse(
     Guid UserId,
     string FullName,
     string Email,
-    string Token);
+    string AccessToken,
+    string RefreshToken,
+    int ExpiresInSeconds);

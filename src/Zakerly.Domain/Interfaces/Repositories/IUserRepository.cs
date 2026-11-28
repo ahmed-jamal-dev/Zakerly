@@ -16,6 +16,11 @@ public interface IUserRepository
         Guid userId,
         CancellationToken cancellationToken);
 
+    Task<(List<User> Users, int TotalCount)> GetAllAsync(
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken);
+
     Task AddAsync(
         User user,
         CancellationToken cancellationToken);
