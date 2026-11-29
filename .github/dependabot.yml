@@ -2,7 +2,7 @@ version: 2
 updates:
   # .NET NuGet packages
   - package-ecosystem: "nuget"
-    directory: "/"
+    directory: "/backend"
     schedule:
       interval: "weekly"
       day: "monday"

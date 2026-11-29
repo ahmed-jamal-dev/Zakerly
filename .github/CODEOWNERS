@@ -5,22 +5,22 @@
 * @ahmed
 
 # API layer
-/src/Zakerly.API/ @ahmed
+/backend/src/Zakerly.API/ @ahmed
 
 # Application layer (features, commands, queries, validators)
-/src/Zakerly.Application/Features/ @ahmed
+/backend/src/Zakerly.Application/Features/ @ahmed
 
 # Domain layer (entities, enums, interfaces)
-/src/Zakerly.Domain/ @ahmed
+/backend/src/Zakerly.Domain/ @ahmed
 
 # Infrastructure layer (repositories, EF Core, security)
-/src/Zakerly.Infrastructure/ @ahmed
+/backend/src/Zakerly.Infrastructure/ @ahmed
 
 # CLI tools
-/src/Zakerly.Cli/ @ahmed
+/backend/src/Zakerly.Cli/ @ahmed
 
 # Tests
-/tests/ @ahmed
+/backend/tests/ @ahmed
 
 # Configuration & CI/CD
 /.github/ @ahmed
@@ -28,7 +28,7 @@
 /Dockerfile @ahmed
 /.editorconfig @ahmed
 /global.json @ahmed
-/Zakerly.sln @ahmed
+/backend/Zakerly.sln @ahmed
 
 # Documentation
 /*.md @ahmed
@@ -42,4 +42,4 @@
 **/*Security* @ahmed
 
 # Database migrations
-/src/Zakerly.Infrastructure/Migrations/ @ahmed
+/backend/src/Zakerly.Infrastructure/Migrations/ @ahmed

@@ -3,21 +3,21 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 # Copy solution and project files
-COPY Zakerly.sln .
-COPY src/Zakerly.API/Zakerly.API.csproj src/Zakerly.API/
-COPY src/Zakerly.Application/Zakerly.Application.csproj src/Zakerly.Application/
-COPY src/Zakerly.Domain/Zakerly.Domain.csproj src/Zakerly.Domain/
-COPY src/Zakerly.Infrastructure/Zakerly.Infrastructure.csproj src/Zakerly.Infrastructure/
-COPY src/Zakerly.Cli/Zakerly.Cli.csproj src/Zakerly.Cli/
+COPY backend/Zakerly.sln backend/
+COPY backend/src/Zakerly.API/Zakerly.API.csproj backend/src/Zakerly.API/
+COPY backend/src/Zakerly.Application/Zakerly.Application.csproj backend/src/Zakerly.Application/
+COPY backend/src/Zakerly.Domain/Zakerly.Domain.csproj backend/src/Zakerly.Domain/
+COPY backend/src/Zakerly.Infrastructure/Zakerly.Infrastructure.csproj backend/src/Zakerly.Infrastructure/
+COPY backend/src/Zakerly.Cli/Zakerly.Cli.csproj backend/src/Zakerly.Cli/
 
 # Restore dependencies
-RUN dotnet restore Zakerly.sln
+RUN dotnet restore backend/Zakerly.sln
 
 # Copy source code
-COPY src/ src/
+COPY backend/src/ backend/src/
 
 # Build and publish
-RUN dotnet publish src/Zakerly.API/Zakerly.API.csproj -c Release -o /app/publish --no-restore
+RUN dotnet publish backend/src/Zakerly.API/Zakerly.API.csproj -c Release -o /app/publish --no-restore
 
 # Runtime stage
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime

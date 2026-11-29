@@ -42,29 +42,29 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Restore dependencies
-        run: dotnet restore Zakerly.sln
+        run: dotnet restore backend/Zakerly.sln
 
       - name: Build
-        run: dotnet build Zakerly.sln --no-restore --configuration Release
+        run: dotnet build backend/Zakerly.sln --no-restore --configuration Release
 
       - name: Format check
-        run: dotnet format Zakerly.sln --verify-no-changes --verbosity detailed
+        run: dotnet format backend/Zakerly.sln --verify-no-changes --verbosity detailed
 
       - name: Run unit tests
-        run: dotnet test tests/Zakerly.Tests --no-build --configuration Release --collect:"XPlat Code Coverage" --results-directory TestResults
+        run: dotnet test backend/tests/Zakerly.Tests --configuration Release --collect:"XPlat Code Coverage" --results-directory TestResults
 
       - name: Run integration tests (if any)
         run: |
-          if [ -d "tests/Zakerly.IntegrationTests" ]; then
-            dotnet test tests/Zakerly.IntegrationTests --no-build --configuration Release
+          if ls backend/tests/Zakerly.IntegrationTests/*.csproj >/dev/null 2>&1; then
+            dotnet test backend/tests/Zakerly.IntegrationTests --configuration Release
           fi
 
       - name: EF Core migration validation
         run: |
           # Verify migrations can be generated
-          dotnet ef migrations list --project src/Zakerly.Infrastructure --startup-project src/Zakerly.API
+          dotnet ef migrations list --project backend/src/Zakerly.Infrastructure --startup-project backend/src/Zakerly.API
           # Check for pending model changes
-          dotnet ef migrations has-pending-model-changes --project src/Zakerly.Infrastructure --startup-project src/Zakerly.API && echo "⚠️  Pending model changes detected" || echo "✅ No pending model changes"
+          dotnet ef migrations has-pending-model-changes --project backend/src/Zakerly.Infrastructure --startup-project backend/src/Zakerly.API && echo "⚠️  Pending model changes detected" || echo "✅ No pending model changes"
 
       - name: Security audit (via subagent)
         if: ${{ false }}  # Enable when subagent integration available
@@ -76,7 +76,7 @@ jobs:
         uses: codecov/codecov-action@v4
         if: always()
         with:
-          files: ./tests/**/coverage.cobertura.xml
+          files: ./TestResults/**/coverage.cobertura.xml
           fail_ci_if_error: false
 
   docker:
