@@ -1,0 +1,45 @@
+# CODEOWNERS for Zakerly
+# These users/groups will be automatically requested for review on PRs touching these files
+
+# Global owners (review all changes)
+* @ahmed
+
+# API layer
+/src/Zakerly.API/ @ahmed
+
+# Application layer (features, commands, queries, validators)
+/src/Zakerly.Application/Features/ @ahmed
+
+# Domain layer (entities, enums, interfaces)
+/src/Zakerly.Domain/ @ahmed
+
+# Infrastructure layer (repositories, EF Core, security)
+/src/Zakerly.Infrastructure/ @ahmed
+
+# CLI tools
+/src/Zakerly.Cli/ @ahmed
+
+# Tests
+/tests/ @ahmed
+
+# Configuration & CI/CD
+/.github/ @ahmed
+/docker-compose.yml @ahmed
+/Dockerfile @ahmed
+/.editorconfig @ahmed
+/global.json @ahmed
+/Zakerly.sln @ahmed
+
+# Documentation
+/*.md @ahmed
+
+# Security-sensitive files - require extra review
+**/appsettings*.json @ahmed
+**/*Secret* @ahmed
+**/*Jwt* @ahmed
+**/*Auth* @ahmed
+**/*Mfa* @ahmed
+**/*Security* @ahmed
+
+# Database migrations
+/src/Zakerly.Infrastructure/Migrations/ @ahmed
